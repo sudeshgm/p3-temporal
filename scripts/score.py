@@ -1,5 +1,5 @@
 """Score Block 1. Input dir per model: text.npy [N,d] (row i = caption of clip i, manifest clip order) and
-video_<condition>_s<seed>.npy [N,d] (clean: video_clean_s-1.npy). Writes results/block1.csv and verdict.json.
+video_<condition>_s<seed>.npy [N,d] (clean: video_clean_s-1.npy). Writes results/position_effect.csv and verdict.json.
 Usage: score.py --emb EMB_ROOT --models internvideo2 viclip_l openclip_meanpool --null openclip_meanpool"""
 import argparse, os, json, csv, numpy as np
 POS = ["start","middle","end"]; SEEDS = [0,1,2]
@@ -42,5 +42,5 @@ def main(a):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(); p.add_argument("--emb", required=True)
     p.add_argument("--models", nargs="+", default=["internvideo2","viclip_l","openclip_meanpool"])
-    p.add_argument("--null", default="openclip_meanpool"); p.add_argument("--out", default="./results/block1.csv")
+    p.add_argument("--null", default="openclip_meanpool"); p.add_argument("--out", default="./results/position_effect.csv")
     main(p.parse_args())

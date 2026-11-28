@@ -12,4 +12,4 @@ for M in viclip_l openclip_meanpool; do python scripts/encode.py --model $M --ma
 if python scripts/encode.py --model internvideo2 --manifest $P3_DATA/manifest.json --emb emb --bs 16; then
   MODELS="internvideo2 viclip_l openclip_meanpool"
 else echo "WARN: internvideo2 failed; scoring 2 models"; MODELS="viclip_l openclip_meanpool"; fi
-python scripts/score.py --emb emb --models $MODELS --null openclip_meanpool --out results/block1.csv
+python scripts/score.py --emb emb --models $MODELS --null openclip_meanpool --out results/position_effect.csv

@@ -15,6 +15,6 @@ for name, (cfg, want) in cases.items():
     r = tempfile.mkdtemp(); t = rng.standard_normal((N, d))
     mk(f"{r}/internvideo2_s", cfg, t); mk(f"{r}/viclip_l", {c: 4.0 for c in cfg}, t)
     mk(f"{r}/openclip_meanpool", {"off0": 4.0}, t)  # orderless: only Block 1 END needed
-    out = subprocess.run([sys.executable, f"{here}/score_block2a.py", "--emb", r, "--out", f"{r}/b2a.csv"], capture_output=True, text=True, check=True).stdout
+    out = subprocess.run([sys.executable, f"{here}/score_offset_sweep.py", "--emb", r, "--out", f"{r}/b2a.csv"], capture_output=True, text=True, check=True).stdout
     got = json.load(open(f"{r}/b2a_verdict.json"))["verdict"]; print(f"== {name}: got {got}, want {want}"); print(out.strip().splitlines()[0]); ok &= got == want
 print("ALL PASS" if ok else "FAIL"); sys.exit(0 if ok else 1)

@@ -1,4 +1,4 @@
-# P3 failure report: early-frame bias in frozen video-text dual encoders — KILLED
+# P3 failure report: early-frame bias in frozen video-text dual encoders (killed)
 
 Date: 2026-10-26. Status: **killed by the project lead; no further compute.**
 
@@ -11,8 +11,8 @@ Setup: MSR-VTT 1k-A (1000 clips, one caption each), T=8 evenly spaced frames, 4 
 clips, junk seeds 0,1,2 (the same junk set for a clip across conditions). Models: InternVideo2_CLIP_S (IV2-S), ViCLIP-L,
 OpenCLIP ViT-L/14 mean-pooled (the null). Metric: text-to-video R@1/R@5.
 
-## Block 1 — junk at START (slots 0-3) / MIDDLE (2-5) / END (4-7)
-R@1 / R@5, mean ± std over seeds (clean = one run). Source: `results/block1.csv`. PE = max − min of R@1 over positions; noise = 2 × max seed std.
+## Block 1: junk at START (slots 0-3) / MIDDLE (2-5) / END (4-7)
+R@1 / R@5, mean ± std over seeds (clean = one run). Source: `results/position_effect.csv`. PE = max − min of R@1 over positions; noise = 2 × max seed std.
 
 | model | clean | start | middle | end | PE | worst | noise |
 |---|---|---|---|---|---|---|---|
@@ -23,8 +23,8 @@ R@1 / R@5, mean ± std over seeds (clean = one run). Source: `results/block1.csv
 Pre-registered Block 1 rule: **GO** (IV2-S PE 9.37 ≥ null 0.93 + 2, START worst). Known confound: MIDDLE junk is the only
 condition that splits the real frames into two separate runs, so Block 1 mixes up position and continuity.
 
-## Block 2a — one contiguous block of 4 real frames at offset k=0..4, plus SPLIT (real 2 + 2 at both ends)
-Source: `results/block2a.csv`. off0 = Block 1 END. The null ignores order, so it is identical in every condition. D = R@1(off0) − R@1(off4).
+## Block 2a: one contiguous block of 4 real frames at offset k=0..4, plus SPLIT (real 2 + 2 at both ends)
+Source: `results/offset_sweep.csv`. off0 = Block 1 END. The null ignores order, so it is identical in every condition. D = R@1(off0) − R@1(off4).
 
 | model | off0 | off1 | off2 | off3 | off4 | split |
 |---|---|---|---|---|---|---|
@@ -45,7 +45,7 @@ The stated pre-registered read needed: **offset 0 best, offset 4 worst, a steady
   the front. That points to a **first-slot / edge effect**, not a smooth early-frame bias. D = 5.00 is only **1.2 pts above the noise floor** (3.80).
 - **ViCLIP-L** is best in the middle (off2 31.43) and collapses on split (8.87). That is a **continuity** effect, not an early-frame
   bias. It also explains its Block 1 MIDDLE drop.
-- **Scorer vs the stated read:** `score_block2a.py` printed `EARLY-BIAS (GO)` because it used a *looser* monotonic test
+- **Scorer vs the stated read:** `score_offset_sweep.py` printed `EARLY-BIAS (GO)` because it used a *looser* monotonic test
   (each step may rise by up to the noise floor) and the test "split explains if |split − mean(cont)| ≥ D" (4.25 < 5.00, missed by 0.75).
   The read as stated in the plan is stricter (offset 0 best, offset 4 worst, steady decline). Under it, IV2-S fails. The code did not
   encode the rule as written, so the plan's read stands: **KILL**.

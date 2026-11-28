@@ -1,7 +1,7 @@
 """Block 2a scoring. Per model dir EMB/<model>: text.npy, video_end_s{s}.npy (Block 1, = off0),
 video_b2a_off{1..4}_s{s}.npy, video_b2a_split_s{s}.npy. Order-invariant models (--orderless, default openclip_meanpool)
 see the SAME frame set in every Block 2a condition, so all their conditions = Block 1 END (no GPU needed).
-Outputs results/block2a.csv and results/block2a_verdict.json.
+Outputs results/offset_sweep.csv and results/offset_sweep_verdict.json.
 Pre-registered read (on --target, default internvideo2_s):
   EARLY-BIAS (GO) iff target R@1 decreases monotonically off0->off4 AND D >= D_null + 2, D = R@1(off0) - R@1(off4).
   KILL iff curve is flat (D <= max(1, noise)) OR split explains the gap (split-vs-continuous gap magnitude >= D).
@@ -56,5 +56,5 @@ if __name__ == "__main__":
     p.add_argument("--models", nargs="+", default=["internvideo2_s", "viclip_l", "openclip_meanpool"])
     p.add_argument("--target", default="internvideo2_s"); p.add_argument("--null", default="openclip_meanpool")
     p.add_argument("--orderless", nargs="*", default=["openclip_meanpool"])
-    p.add_argument("--out", default="./results/block2a.csv")
+    p.add_argument("--out", default="./results/offset_sweep.csv")
     main(p.parse_args())
