@@ -5,4 +5,4 @@ __pycache__/
 *.npy
 results/ret/
 *.tgz
-p3_block2a_bundle.tgz
+p3_offset_sweep_bundle.tgz

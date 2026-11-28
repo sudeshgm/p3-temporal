@@ -12,4 +12,4 @@ here = os.path.dirname(os.path.abspath(__file__)); rng = np.random.default_rng(0
 for name, b in [("random", False), ("startbias", True)]:
     r = tempfile.mkdtemp()
     mk(f"{r}/internvideo2", bias=b, rng=rng); mk(f"{r}/viclip_l", bias=False, rng=rng); mk(f"{r}/openclip_meanpool", bias=False, rng=rng)
-    print("==", name); subprocess.run([sys.executable, f"{here}/score.py", "--emb", r, "--out", f"{r}/block1.csv"], check=True)
+    print("==", name); subprocess.run([sys.executable, f"{here}/score.py", "--emb", r, "--out", f"{r}/position_effect.csv"], check=True)

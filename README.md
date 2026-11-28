@@ -1,4 +1,4 @@
-# P3 — early-frame bias in video-text dual encoders (Block 1 kill test)
+# P3: early-frame bias in video-text dual encoders (Block 1 kill test)
 
 > **Status: KILLED (2026-10-26).** See [FAILURE_REPORT.md](FAILURE_REPORT.md).
 
@@ -23,8 +23,8 @@ three positions, so only position differs. 1000 clips x (1 + 3 pos x 3 seeds) = 
 
 ## Score + pre-registered rule
 `python scripts/score.py --emb emb --models internvideo2 viclip_l openclip_meanpool --null openclip_meanpool`
--> `results/block1.csv` (R@1/R@5 per model x condition x seed, mean/std over seeds, per-model PE, worst position,
-noise floor) and `results/block1_verdict.json`.
+-> `results/position_effect.csv` (R@1/R@5 per model x condition x seed, mean/std over seeds, per-model PE, worst position,
+noise floor) and `results/position_effect_verdict.json`.
 - PE = max - min over {start, middle, end} of seed-mean R@1. Noise floor = 2 x std of R@1 over seeds (max over positions).
 - **KILL**: for both video models, PE <= max(1 pt, noise) OR PE <= null PE + 1.
 - **GO**: some video model has PE >= null PE + 2 with START worst.
@@ -35,7 +35,7 @@ Block 2 is out of scope here.
 
 ## Block 1 results (GPU, Kaggle T4; ViCLIP-L + OpenCLIP at commit 5bb6715, InternVideo2_CLIP_S at 3027f10, fp16 autocast)
 Text-to-video on MSR-VTT 1k-A; mean ± std over junk seeds 0,1,2 (clean = single run). Re-scored locally with `scripts/score.py`
-(matches GPU runner's table). Files: `results/block1.csv`, `results/block1_verdict.json`, logs in `results/logs/`.
+(matches GPU runner's table). Files: `results/position_effect.csv`, `results/position_effect_verdict.json`, logs in `results/logs/`.
 
 | model | clean R@1 / R@5 | start R@1 / R@5 | middle R@1 / R@5 | end R@1 / R@5 | PE | worst | noise |
 |---|---|---|---|---|---|---|---|
@@ -56,19 +56,19 @@ design (with continuity matched across positions) is needed to separate the two.
 Design: the 4 real frames are always the clip's sampled frames **0,1,2,3 in temporal order** (content fixed, only position moves),
 placed as ONE contiguous block at offset k=0..4 of the 8 slots, with the other 4 slots filled by the **same Block 1 junk**
 (seeds 0,1,2, same per-clip junk set, same fill order). Plus **SPLIT**: real 0,1 in slots 0-1 and real 2,3 in slots 6-7, junk in 2-5.
-Identity check against Block 1 (`scripts/build_block2a.py`): **off0 == Block 1 END for all 3000 rows (reused)**. Block 1 START (real 4-7)
+Identity check against Block 1 (`scripts/build_offset_sweep.py`): **off0 == Block 1 END for all 3000 rows (reused)**. Block 1 START (real 4-7)
 and MIDDLE (real 0,1,6,7) use *different real frames*, so off4 and split are new rows, not reused.
-New rows: off1-off4 + split x 3 seeds x 1000 = **15,000** (`data/manifest_block2a.json`). The mean-pool null is order-invariant and sees the
+New rows: off1-off4 + split x 3 seeds x 1000 = **15,000** (`data/manifest_offset_sweep.json`). The mean-pool null is order-invariant and sees the
 same frame set in every Block 2a condition, so its Block 2a curve equals Block 1 END exactly (flat by construction, D_null = 0); it needs no GPU.
-GPU: `tar xzf p3_block2a_bundle.tgz && bash scripts/gpu_job_block2a.sh` (IV2-S + ViCLIP-L; `RUN_NULL=1` also encodes OpenCLIP).
-Score: `python scripts/score_block2a.py --emb <dir with Block 1 + Block 2a embeddings per model>` -> `results/block2a.csv`, `results/block2a_verdict.json`.
+GPU: `tar xzf p3_offset_sweep_bundle.tgz && bash scripts/gpu_job_offset_sweep.sh` (IV2-S + ViCLIP-L; `RUN_NULL=1` also encodes OpenCLIP).
+Score: `python scripts/score_offset_sweep.py --emb <dir with Block 1 + Block 2a embeddings per model>` -> `results/offset_sweep.csv`, `results/offset_sweep_verdict.json`.
 **Pre-registered read (IV2-S):** EARLY-BIAS (GO) if R@1 decreases monotonically off0->off4 (each step non-increasing within the noise floor, 2x max
 seed std) and D = R@1(off0) - R@1(off4) >= D_null + 2. KILL if flat (D <= max(1, noise)) or split explains the gap
-(|split - mean(continuous)| >= D). Else UNCLEAR. Also reports split - off2. `scripts/test_score_block2a.py` checks GO / flat-KILL / split-KILL on fake data.
+(|split - mean(continuous)| >= D). Else UNCLEAR. Also reports split - off2. `scripts/test_score_offset_sweep.py` checks GO / flat-KILL / split-KILL on fake data.
 
 ## Block 2a results (GPU, Kaggle T4, commit 29583c9; IV2-S 2318 s, ViCLIP-L 8391 s)
 Text embeddings from the Block 2a run are identical to Block 1 (max |diff| = 0). off0 = Block 1 END. The mean-pool null = Block 1 END for every condition (order-invariant).
-R@1 / R@5, mean ± std over seeds 0,1,2 (`results/block2a.csv`, `results/block2a_verdict.json`, logs in `results/logs/block2a_gpu/`):
+R@1 / R@5, mean ± std over seeds 0,1,2 (`results/offset_sweep.csv`, `results/offset_sweep_verdict.json`, logs in `results/logs/offset_sweep_gpu/`):
 
 | model | off0 | off1 | off2 | off3 | off4 | split |
 |---|---|---|---|---|---|---|

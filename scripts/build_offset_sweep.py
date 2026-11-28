@@ -3,7 +3,7 @@ Real frames are ALWAYS the clip's sampled frames 0,1,2,3 in temporal order (cont
 Junk = Block 1 junk set (same seed 0,1,2 and same per-clip 4 junk frames, filled into junk slots in the same order).
 Identity with Block 1 (checked below):  off0 == Block1 END (real 0-3 in slots 0-3, junk jf[0..3] in 4-7) -> reused.
   Block1 START = real 4-7 at slots 4-7 and Block1 MIDDLE = real 0,1,6,7: different real frames, so off4 and split are NEW.
-New rows: off1..off4 + split = 5 conds x 3 seeds x 1000 = 15,000. Written to data/manifest_block2a.json (+ .csv)."""
+New rows: off1..off4 + split = 5 conds x 3 seeds x 1000 = 15,000. Written to data/manifest_offset_sweep.json (+ .csv)."""
 import json, os, csv
 D = os.environ.get("P3_DATA", "./data")
 m1 = json.load(open(f"{D}/manifest.json")); vids = m1["clips"]
@@ -28,8 +28,8 @@ for s in (0, 1, 2):
             rows.append(dict(clip=v, condition=f"b2a_{c}", seed=s, frames=fr, junk_src=junk[(v, s)]))
 print("identity with Block 1 (cond, block1cond): rows identical =", n_same)
 json.dump(dict(root=D, clips=vids, captions=m1["captions"], rows=rows, reuse={"b2a_off0": "end"}),
-          open(f"{D}/manifest_block2a.json", "w"))
-with open(f"{D}/manifest_block2a.csv", "w", newline="") as f:
+          open(f"{D}/manifest_offset_sweep.json", "w"))
+with open(f"{D}/manifest_offset_sweep.csv", "w", newline="") as f:
     w = csv.writer(f); w.writerow(["clip","condition","seed"]+[f"f{k}" for k in range(8)])
     for r in rows: w.writerow([r["clip"], r["condition"], r["seed"]]+r["frames"])
 print("new rows", len(rows), "reused (off0 = Block1 end)", reused, "unique frames", len({f for r in rows for f in r["frames"]}))
